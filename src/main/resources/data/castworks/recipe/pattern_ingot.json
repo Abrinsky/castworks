@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "PPP",
+    "PSP",
+    "PPP"
+  ],
+  "key": {
+    "P": {
+      "tag": "minecraft:planks"
+    },
+    "S": {
+      "item": "minecraft:clay_ball"
+    }
+  },
+  "result": {
+    "id": "castworks:pattern_ingot",
+    "count": 1
+  }
+}

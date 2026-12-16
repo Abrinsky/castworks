@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "lit=false,molten_level=0": {
+      "model": "castworks:block/brick_crucible"
+    },
+    "lit=false,molten_level=1": {
+      "model": "castworks:block/brick_crucible_molten"
+    },
+    "lit=false,molten_level=2": {
+      "model": "castworks:block/brick_crucible_molten"
+    },
+    "lit=false,molten_level=3": {
+      "model": "castworks:block/brick_crucible_molten"
+    },
+    "lit=true,molten_level=0": {
+      "model": "castworks:block/brick_crucible_lit"
+    },
+    "lit=true,molten_level=1": {
+      "model": "castworks:block/brick_crucible_lit_molten"
+    },
+    "lit=true,molten_level=2": {
+      "model": "castworks:block/brick_crucible_lit_molten"
+    },
+    "lit=true,molten_level=3": {
+      "model": "castworks:block/brick_crucible_lit_molten"
+    }
+  }
+}

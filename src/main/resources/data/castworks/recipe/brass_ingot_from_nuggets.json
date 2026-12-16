@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "NNN",
+    "NNN",
+    "NNN"
+  ],
+  "key": {
+    "N": {
+      "item": "castworks:brass_nugget"
+    }
+  },
+  "result": {
+    "id": "castworks:brass_ingot",
+    "count": 1
+  }
+}
