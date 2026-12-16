@@ -162,6 +162,10 @@ public class SandFlaskBlockEntity extends BlockEntity {
      * and ~90% of the Green Sand, then resetting the flask to EMPTY.
      */
     public List<ItemStack> shakeOut() {
+        return collectShakeOutDropsAndReset(true);
+    }
+
+    private List<ItemStack> collectShakeOutDropsAndReset(boolean updateWorld) {
         List<ItemStack> drops = new ArrayList<>();
         if (stage != FlaskStage.COOLED || pattern == null || metal == null) {
             return drops;
@@ -192,7 +196,11 @@ public class SandFlaskBlockEntity extends BlockEntity {
         this.metal = null;
         this.pouredMb = 0;
         this.coolingTicks = 0;
-        updateBlockState();
+        if (updateWorld) {
+            updateBlockState();
+        } else {
+            setChanged();
+        }
         return drops;
     }
 
@@ -206,7 +214,7 @@ public class SandFlaskBlockEntity extends BlockEntity {
         }
         List<ItemStack> drops = new ArrayList<>();
         if (stage == FlaskStage.COOLED) {
-            drops.addAll(shakeOut());
+            drops.addAll(collectShakeOutDropsAndReset(false));
         } else {
             drops.add(new ItemStack(ModItems.GREEN_SAND.get()));
             if (metal != null && pouredMb >= MetalType.NUGGET_MB) {
