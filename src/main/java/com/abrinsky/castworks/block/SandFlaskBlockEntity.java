@@ -196,6 +196,40 @@ public class SandFlaskBlockEntity extends BlockEntity {
         return drops;
     }
 
+    /**
+     * Drops any packed Green Sand, solidified scrap nuggets, or finished casting
+     * when the Sand Flask block is broken so items are never silently deleted.
+     */
+    public void dropContentsOnBreak(Level level, BlockPos pos) {
+        if (stage == FlaskStage.EMPTY) {
+            return;
+        }
+        List<ItemStack> drops = new ArrayList<>();
+        if (stage == FlaskStage.COOLED) {
+            drops.addAll(shakeOut());
+        } else {
+            drops.add(new ItemStack(ModItems.GREEN_SAND.get()));
+            if (metal != null && pouredMb >= MetalType.NUGGET_MB) {
+                int nuggets = pouredMb / MetalType.NUGGET_MB;
+                ItemStack scrap = CastingOutputRegistry.createNugget(metal, nuggets);
+                if (!scrap.isEmpty()) {
+                    drops.add(scrap);
+                }
+            }
+            this.stage = FlaskStage.EMPTY;
+            this.pattern = null;
+            this.metal = null;
+            this.pouredMb = 0;
+            this.coolingTicks = 0;
+            setChanged();
+        }
+        for (ItemStack drop : drops) {
+            if (!drop.isEmpty()) {
+                Containers.dropItemStack(level, pos.getX() + 0.5, pos.getY() + 0.35, pos.getZ() + 0.5, drop);
+            }
+        }
+    }
+
     public static void serverTick(Level level, BlockPos pos, BlockState state, SandFlaskBlockEntity be) {
         if (be.stage == FlaskStage.MOLTEN) {
             boolean cold = HeatSourceHelper.hasColdNeighbor(level, pos);
@@ -205,6 +239,7 @@ public class SandFlaskBlockEntity extends BlockEntity {
                     CastworksConfig.getFastCoolingTicks()
             );
             be.coolingTicks++;
+            be.setChanged();
 
             if (level instanceof ServerLevel serverLevel && level.getGameTime() % 10 == 0) {
                 serverLevel.sendParticles(
@@ -223,11 +258,15 @@ public class SandFlaskBlockEntity extends BlockEntity {
             }
         } else if (be.stage == FlaskStage.COOLED) {
             // Automatic shakeout when sitting on top of a Shakeout Grate
-            if (level.getBlockState(pos.below()).is(ModBlocks.SHAKEOUT_GRATE.get())) {
+            BlockPos gratePos = pos.below();
+            if (level.isInWorldBounds(gratePos) && level.isLoaded(gratePos)
+                    && level.getBlockState(gratePos).is(ModBlocks.SHAKEOUT_GRATE.get())) {
                 List<ItemStack> outputs = be.shakeOut();
                 if (!outputs.isEmpty()) {
                     BlockPos belowGrate = pos.below(2);
-                    IItemHandler belowHandler = level.getCapability(Capabilities.ItemHandler.BLOCK, belowGrate, Direction.UP);
+                    IItemHandler belowHandler = (level.isInWorldBounds(belowGrate) && level.isLoaded(belowGrate))
+                            ? level.getCapability(Capabilities.ItemHandler.BLOCK, belowGrate, Direction.UP)
+                            : null;
                     for (ItemStack out : outputs) {
                         ItemStack rem = belowHandler != null
                                 ? ItemHandlerHelper.insertItemStacked(belowHandler, out, false)

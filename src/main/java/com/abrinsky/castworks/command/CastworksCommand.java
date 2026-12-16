@@ -44,9 +44,12 @@ public final class CastworksCommand {
         // 1. Check block at crosshair up to 6 blocks
         HitResult hit = player.pick(6.0, 0.0f, false);
         if (hit instanceof BlockHitResult blockHit) {
-            BlockEntity be = level.getBlockEntity(blockHit.getBlockPos());
-            if (be instanceof BrickCrucibleBlockEntity || be instanceof SandFlaskBlockEntity) {
-                target = be;
+            BlockPos hitPos = blockHit.getBlockPos();
+            if (level.isLoaded(hitPos)) {
+                BlockEntity be = level.getBlockEntity(hitPos);
+                if (be instanceof BrickCrucibleBlockEntity || be instanceof SandFlaskBlockEntity) {
+                    target = be;
+                }
             }
         }
 
@@ -55,6 +58,9 @@ public final class CastworksCommand {
             BlockPos origin = player.blockPosition();
             double bestDistSq = Double.MAX_VALUE;
             for (BlockPos pos : BlockPos.betweenClosed(origin.offset(-5, -3, -5), origin.offset(5, 3, 5))) {
+                if (!level.isLoaded(pos)) {
+                    continue;
+                }
                 BlockEntity be = level.getBlockEntity(pos);
                 if (be instanceof BrickCrucibleBlockEntity || be instanceof SandFlaskBlockEntity) {
                     double distSq = pos.distSqr(origin);

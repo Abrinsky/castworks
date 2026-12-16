@@ -143,6 +143,8 @@ public class SandFlaskBlock extends BaseEntityBlock {
                     int stillNeeded = Math.max(0, pattern.requiredMb() - flask.pouredMb());
                     player.displayClientMessage(Component.literal("Poured " + poured + " mB (" + stillNeeded + " mB more needed)."), true);
                 }
+            } else if (flask.metal() != null && flask.metal() != metal) {
+                player.displayClientMessage(Component.literal("Flask already contains Molten " + flask.metal().displayName() + "."), true);
             }
             return ItemInteractionResult.CONSUME;
         }
@@ -181,5 +183,13 @@ public class SandFlaskBlock extends BaseEntityBlock {
             player.displayClientMessage(Component.literal(msg), true);
         }
         return ItemInteractionResult.SUCCESS;
+    }
+
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+        if (!state.is(newState.getBlock()) && !level.isClientSide && level.getBlockEntity(pos) instanceof SandFlaskBlockEntity flask) {
+            flask.dropContentsOnBreak(level, pos);
+        }
+        super.onRemove(state, level, pos, newState, movedByPiston);
     }
 }

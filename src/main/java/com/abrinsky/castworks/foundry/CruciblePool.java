@@ -9,7 +9,7 @@ import java.util.Optional;
  * Tracks molten metals up to a fixed capacity, triggers alloys, and handles ladle scooping.
  */
 public final class CruciblePool {
-    public static final int DEFAULT_CAPACITY_MB = 1440; // 16 ingots
+    public static final int DEFAULT_CAPACITY_MB = 2880; // 32 ingots (fits full anvils and large alloy batches)
 
     private final int capacityMb;
     private final EnumMap<MetalType, Integer> metals = new EnumMap<>(MetalType.class);

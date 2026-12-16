@@ -28,7 +28,11 @@ public final class HeatSourceHelper {
     }
 
     public static HeatInfo inspectHeatBelow(Level level, BlockPos cruciblePos) {
-        BlockState below = level.getBlockState(cruciblePos.below());
+        BlockPos belowPos = cruciblePos.below();
+        if (!level.isInWorldBounds(belowPos) || !level.isLoaded(belowPos)) {
+            return HeatInfo.NONE;
+        }
+        BlockState below = level.getBlockState(belowPos);
         return evaluateHeatState(below);
     }
 
@@ -70,7 +74,11 @@ public final class HeatSourceHelper {
 
     public static boolean hasColdNeighbor(Level level, BlockPos flaskPos) {
         for (Direction dir : Direction.values()) {
-            BlockState neighbor = level.getBlockState(flaskPos.relative(dir));
+            BlockPos neighborPos = flaskPos.relative(dir);
+            if (!level.isInWorldBounds(neighborPos) || !level.isLoaded(neighborPos)) {
+                continue;
+            }
+            BlockState neighbor = level.getBlockState(neighborPos);
             if (isColdBlock(neighbor)) {
                 return true;
             }

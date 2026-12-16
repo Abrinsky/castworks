@@ -52,6 +52,15 @@ public enum PatternType {
         return sprueReturnMb;
     }
 
+    /**
+     * Net metal represented by the finished cast part after the automatic sprue nugget
+     * is accounted for inside requiredMb. Remelting is bounded by this value so
+     * remelt(output) + sprueReturnMb <= requiredMb for all valid recovery rates.
+     */
+    public int netPartMetalMb() {
+        return Math.max(0, requiredMb - sprueReturnMb);
+    }
+
     public double savingsPercent() {
         if (vanillaEquivalentMb <= 0 || requiredMb >= vanillaEquivalentMb) {
             return 0.0;

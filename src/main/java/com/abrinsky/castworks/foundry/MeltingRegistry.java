@@ -79,10 +79,10 @@ public final class MeltingRegistry {
         scrap(Items.CHAINMAIL_CHESTPLATE, MetalType.IRON, 6 * MetalType.INGOT_MB);
         scrap(Items.CHAINMAIL_LEGGINGS, MetalType.IRON, 5 * MetalType.INGOT_MB);
         scrap(Items.CHAINMAIL_BOOTS, MetalType.IRON, 3 * MetalType.INGOT_MB);
-        scrap(Items.IRON_SWORD, MetalType.IRON, 2 * MetalType.INGOT_MB);
-        scrap(Items.IRON_PICKAXE, MetalType.IRON, 3 * MetalType.INGOT_MB);
-        scrap(Items.IRON_AXE, MetalType.IRON, 3 * MetalType.INGOT_MB);
-        scrap(Items.IRON_SHOVEL, MetalType.IRON, 1 * MetalType.INGOT_MB);
+        scrap(Items.IRON_SWORD, MetalType.IRON, PatternType.SWORD_BLADE.netPartMetalMb());
+        scrap(Items.IRON_PICKAXE, MetalType.IRON, PatternType.PICKAXE_HEAD.netPartMetalMb());
+        scrap(Items.IRON_AXE, MetalType.IRON, PatternType.AXE_HEAD.netPartMetalMb());
+        scrap(Items.IRON_SHOVEL, MetalType.IRON, PatternType.SHOVEL_HEAD.netPartMetalMb());
         scrap(Items.IRON_HOE, MetalType.IRON, 2 * MetalType.INGOT_MB);
         scrap(Items.IRON_HORSE_ARMOR, MetalType.IRON, 6 * MetalType.INGOT_MB);
         scrap(Items.SHEARS, MetalType.IRON, 2 * MetalType.INGOT_MB);
@@ -92,7 +92,7 @@ public final class MeltingRegistry {
         // Iron scrap & junk hardware
         scrap(Items.BUCKET, MetalType.IRON, 3 * MetalType.INGOT_MB);
         scrap(Items.MINECART, MetalType.IRON, 5 * MetalType.INGOT_MB);
-        scrap(Items.HOPPER, MetalType.IRON, 5 * MetalType.INGOT_MB);
+        scrap(Items.HOPPER, MetalType.IRON, PatternType.HOPPER.netPartMetalMb());
         scrap(Items.CAULDRON, MetalType.IRON, 7 * MetalType.INGOT_MB);
         scrap(Items.IRON_DOOR, MetalType.IRON, 2 * MetalType.INGOT_MB);
         scrap(Items.IRON_TRAPDOOR, MetalType.IRON, 4 * MetalType.INGOT_MB);
@@ -116,10 +116,10 @@ public final class MeltingRegistry {
         scrap(Items.GOLDEN_CHESTPLATE, MetalType.GOLD, 8 * MetalType.INGOT_MB);
         scrap(Items.GOLDEN_LEGGINGS, MetalType.GOLD, 7 * MetalType.INGOT_MB);
         scrap(Items.GOLDEN_BOOTS, MetalType.GOLD, 4 * MetalType.INGOT_MB);
-        scrap(Items.GOLDEN_SWORD, MetalType.GOLD, 2 * MetalType.INGOT_MB);
-        scrap(Items.GOLDEN_PICKAXE, MetalType.GOLD, 3 * MetalType.INGOT_MB);
-        scrap(Items.GOLDEN_AXE, MetalType.GOLD, 3 * MetalType.INGOT_MB);
-        scrap(Items.GOLDEN_SHOVEL, MetalType.GOLD, 1 * MetalType.INGOT_MB);
+        scrap(Items.GOLDEN_SWORD, MetalType.GOLD, PatternType.SWORD_BLADE.netPartMetalMb());
+        scrap(Items.GOLDEN_PICKAXE, MetalType.GOLD, PatternType.PICKAXE_HEAD.netPartMetalMb());
+        scrap(Items.GOLDEN_AXE, MetalType.GOLD, PatternType.AXE_HEAD.netPartMetalMb());
+        scrap(Items.GOLDEN_SHOVEL, MetalType.GOLD, PatternType.SHOVEL_HEAD.netPartMetalMb());
         scrap(Items.GOLDEN_HOE, MetalType.GOLD, 2 * MetalType.INGOT_MB);
         scrap(Items.GOLDEN_HORSE_ARMOR, MetalType.GOLD, 6 * MetalType.INGOT_MB);
         scrap(Items.LIGHT_WEIGHTED_PRESSURE_PLATE, MetalType.GOLD, 2 * MetalType.INGOT_MB);
@@ -217,49 +217,75 @@ public final class MeltingRegistry {
             return switch (suffix) {
                 case "ingot" -> Optional.of(new MeltResult(metal, MetalType.INGOT_MB, false));
                 case "nugget" -> Optional.of(new MeltResult(metal, MetalType.NUGGET_MB, false));
-                case "plate" -> Optional.of(new MeltResult(metal, PatternType.PLATE.requiredMb(), false));
-                case "gear" -> Optional.of(new MeltResult(metal, PatternType.GEAR.requiredMb(), false));
-                case "pickaxe_head" -> Optional.of(new MeltResult(metal, PatternType.PICKAXE_HEAD.requiredMb(), false));
-                case "axe_head" -> Optional.of(new MeltResult(metal, PatternType.AXE_HEAD.requiredMb(), false));
-                case "shovel_head" -> Optional.of(new MeltResult(metal, PatternType.SHOVEL_HEAD.requiredMb(), false));
-                case "sword_blade" -> Optional.of(new MeltResult(metal, PatternType.SWORD_BLADE.requiredMb(), false));
-                case "pickaxe", "axe" -> Optional.of(new MeltResult(
-                        metal,
-                        ScrapRecoveryMath.computeRecoveredMb(
-                                3 * MetalType.INGOT_MB,
-                                stack.isDamageableItem() ? stack.getDamageValue() : 0,
-                                stack.isDamageableItem() ? stack.getMaxDamage() : 0,
-                                CastworksConfig.getScrapRecoveryRate(),
-                                CastworksConfig.getScrapMinDurabilityFloor()
-                        ),
-                        true
-                ));
-                case "shovel" -> Optional.of(new MeltResult(
-                        metal,
-                        ScrapRecoveryMath.computeRecoveredMb(
-                                MetalType.INGOT_MB,
-                                stack.isDamageableItem() ? stack.getDamageValue() : 0,
-                                stack.isDamageableItem() ? stack.getMaxDamage() : 0,
-                                CastworksConfig.getScrapRecoveryRate(),
-                                CastworksConfig.getScrapMinDurabilityFloor()
-                        ),
-                        true
-                ));
-                case "sword" -> Optional.of(new MeltResult(
-                        metal,
-                        ScrapRecoveryMath.computeRecoveredMb(
-                                2 * MetalType.INGOT_MB,
-                                stack.isDamageableItem() ? stack.getDamageValue() : 0,
-                                stack.isDamageableItem() ? stack.getMaxDamage() : 0,
-                                CastworksConfig.getScrapRecoveryRate(),
-                                CastworksConfig.getScrapMinDurabilityFloor()
-                        ),
-                        true
-                ));
+                case "plate" -> Optional.of(castPartScrap(metal, PatternType.PLATE));
+                case "gear" -> Optional.of(castPartScrap(metal, PatternType.GEAR));
+                case "pickaxe_head" -> Optional.of(castPartScrap(metal, PatternType.PICKAXE_HEAD));
+                case "axe_head" -> Optional.of(castPartScrap(metal, PatternType.AXE_HEAD));
+                case "shovel_head" -> Optional.of(castPartScrap(metal, PatternType.SHOVEL_HEAD));
+                case "sword_blade" -> Optional.of(castPartScrap(metal, PatternType.SWORD_BLADE));
+                case "pickaxe" -> Optional.of(toolScrap(metal, PatternType.PICKAXE_HEAD, stack));
+                case "axe" -> Optional.of(toolScrap(metal, PatternType.AXE_HEAD, stack));
+                case "shovel" -> Optional.of(toolScrap(metal, PatternType.SHOVEL_HEAD, stack));
+                case "sword" -> Optional.of(toolScrap(metal, PatternType.SWORD_BLADE, stack));
                 default -> Optional.empty();
             };
         }
         return Optional.empty();
+    }
+
+    private static MeltResult castPartScrap(MetalType metal, PatternType pattern) {
+        int recovered = computeCastPartRemeltMb(
+                pattern,
+                CastworksConfig.getScrapRecoveryRate(),
+                CastworksConfig.getScrapMinDurabilityFloor()
+        );
+        return new MeltResult(metal, recovered, true);
+    }
+
+    private static MeltResult toolScrap(MetalType metal, PatternType headPattern, ItemStack stack) {
+        int recovered = computeCraftedToolRemeltMb(
+                headPattern,
+                stack.isDamageableItem() ? stack.getDamageValue() : 0,
+                stack.isDamageableItem() ? stack.getMaxDamage() : 0,
+                CastworksConfig.getScrapRecoveryRate(),
+                CastworksConfig.getScrapMinDurabilityFloor()
+        );
+        return new MeltResult(metal, recovered, true);
+    }
+
+    /**
+     * Pure-Java helper for remelting a cast output item (plate, gear, tool head, hopper, or ingot).
+     */
+    public static int computeCastPartRemeltMb(PatternType pattern, double baseRecoveryRate, double minDurabilityFloor) {
+        if (pattern == PatternType.INGOT) {
+            return MetalType.INGOT_MB;
+        }
+        return ScrapRecoveryMath.computeRecoveredMb(
+                pattern.netPartMetalMb(),
+                0,
+                0,
+                baseRecoveryRate,
+                minDurabilityFloor
+        );
+    }
+
+    /**
+     * Pure-Java helper for remelting a tool crafted from a cast head/blade.
+     */
+    public static int computeCraftedToolRemeltMb(
+            PatternType headPattern,
+            int damage,
+            int maxDamage,
+            double baseRecoveryRate,
+            double minDurabilityFloor
+    ) {
+        return ScrapRecoveryMath.computeRecoveredMb(
+                headPattern.netPartMetalMb(),
+                damage,
+                maxDamage,
+                baseRecoveryRate,
+                minDurabilityFloor
+        );
     }
 
     public static boolean isMeltable(ItemStack stack) {

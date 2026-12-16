@@ -39,16 +39,61 @@ public class BrickCrucibleBlockEntity extends BlockEntity {
 
     private final CruciblePool pool = new CruciblePool(CruciblePool.DEFAULT_CAPACITY_MB);
     private int meltProgressTicks = 0;
+    private int activeMeltSlot = -1;
+    private ItemStack activeMeltItem = ItemStack.EMPTY;
 
     private final ItemStackHandler inputInventory = new ItemStackHandler(INPUT_SLOTS) {
         @Override
         protected void onContentsChanged(int slot) {
+            if (slot == activeMeltSlot) {
+                ItemStack current = getStackInSlot(slot);
+                if (current.isEmpty() || !ItemStack.isSameItemSameComponents(current, activeMeltItem)) {
+                    meltProgressTicks = 0;
+                    activeMeltSlot = -1;
+                    activeMeltItem = ItemStack.EMPTY;
+                }
+            }
             setChanged();
         }
 
         @Override
         public boolean isItemValid(int slot, ItemStack stack) {
-            return MeltingRegistry.isMeltable(stack);
+            return canEverMeltInCrucible(stack);
+        }
+    };
+
+    /**
+     * Insert-only capability wrapper so hoppers or pipes below cannot pull unmelted items out.
+     */
+    private final IItemHandler insertOnlyHandler = new IItemHandler() {
+        @Override
+        public int getSlots() {
+            return inputInventory.getSlots();
+        }
+
+        @Override
+        public ItemStack getStackInSlot(int slot) {
+            return inputInventory.getStackInSlot(slot);
+        }
+
+        @Override
+        public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
+            return inputInventory.insertItem(slot, stack, simulate);
+        }
+
+        @Override
+        public ItemStack extractItem(int slot, int amount, boolean simulate) {
+            return ItemStack.EMPTY;
+        }
+
+        @Override
+        public int getSlotLimit(int slot) {
+            return inputInventory.getSlotLimit(slot);
+        }
+
+        @Override
+        public boolean isItemValid(int slot, ItemStack stack) {
+            return inputInventory.isItemValid(slot, stack);
         }
     };
 
@@ -61,7 +106,13 @@ public class BrickCrucibleBlockEntity extends BlockEntity {
     }
 
     public IItemHandler itemHandler() {
-        return inputInventory;
+        return insertOnlyHandler;
+    }
+
+    public boolean canEverMeltInCrucible(ItemStack stack) {
+        return MeltingRegistry.resolve(stack)
+                .map(res -> res.amountMb() > 0 && res.amountMb() <= pool.capacityMb())
+                .orElse(false);
     }
 
     public int getMeltProgressTicks() {
@@ -80,7 +131,7 @@ public class BrickCrucibleBlockEntity extends BlockEntity {
      * Inserts a single item from player interaction if meltable.
      */
     public boolean insertOneItem(ItemStack held) {
-        if (!MeltingRegistry.isMeltable(held)) {
+        if (!canEverMeltInCrucible(held)) {
             return false;
         }
         ItemStack single = held.copyWithCount(1);
@@ -114,8 +165,14 @@ public class BrickCrucibleBlockEntity extends BlockEntity {
                 ItemStack slotStack = be.inputInventory.getStackInSlot(activeSlot);
                 Optional<MeltingRegistry.MeltResult> resolved = MeltingRegistry.resolve(slotStack);
                 if (resolved.isPresent() && be.pool.canAccept(resolved.get().amountMb())) {
+                    if (be.activeMeltSlot != activeSlot || !ItemStack.isSameItemSameComponents(be.activeMeltItem, slotStack)) {
+                        be.meltProgressTicks = 0;
+                        be.activeMeltSlot = activeSlot;
+                        be.activeMeltItem = slotStack.copyWithCount(1);
+                    }
                     activelyMelting = true;
                     be.meltProgressTicks++;
+                    be.setChanged();
                     int targetTicks = CastworksConfig.computeEffectiveMeltingTicks(
                             BASE_MELT_TICKS,
                             heat.speedMultiplier(),
@@ -123,6 +180,8 @@ public class BrickCrucibleBlockEntity extends BlockEntity {
                     );
                     if (be.meltProgressTicks >= targetTicks) {
                         be.meltProgressTicks = 0;
+                        be.activeMeltSlot = -1;
+                        be.activeMeltItem = ItemStack.EMPTY;
                         MeltingRegistry.MeltResult result = resolved.get();
                         be.inputInventory.extractItem(activeSlot, 1, false);
                         be.pool.addMetal(result.metal(), result.amountMb());
@@ -130,13 +189,13 @@ public class BrickCrucibleBlockEntity extends BlockEntity {
                         be.syncToClient();
                     }
                 } else {
-                    be.meltProgressTicks = 0;
+                    be.resetMeltProgress();
                 }
             } else {
-                be.meltProgressTicks = 0;
+                be.resetMeltProgress();
             }
         } else {
-            be.meltProgressTicks = 0;
+            be.resetMeltProgress();
         }
 
         // Subtle heat and smoke particles when melting or holding molten metal over heat
@@ -164,11 +223,27 @@ public class BrickCrucibleBlockEntity extends BlockEntity {
         }
     }
 
+    private void resetMeltProgress() {
+        if (meltProgressTicks != 0 || activeMeltSlot != -1 || !activeMeltItem.isEmpty()) {
+            meltProgressTicks = 0;
+            activeMeltSlot = -1;
+            activeMeltItem = ItemStack.EMPTY;
+            setChanged();
+        }
+    }
+
+    /**
+     * Picks the first queued slot whose resolved melt yield fits in remaining crucible space,
+     * preventing larger items from head-of-line blocking smaller items.
+     */
     private int findNextMeltableSlot() {
         for (int i = 0; i < inputInventory.getSlots(); i++) {
             ItemStack stack = inputInventory.getStackInSlot(i);
-            if (!stack.isEmpty() && MeltingRegistry.isMeltable(stack)) {
-                return i;
+            if (!stack.isEmpty()) {
+                Optional<MeltingRegistry.MeltResult> res = MeltingRegistry.resolve(stack);
+                if (res.isPresent() && pool.canAccept(res.get().amountMb())) {
+                    return i;
+                }
             }
         }
         return -1;
