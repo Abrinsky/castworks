@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "stage=empty": {
+      "model": "castworks:block/sand_flask_empty"
+    },
+    "stage=sand_filled": {
+      "model": "castworks:block/sand_flask_sand_filled"
+    },
+    "stage=stamped": {
+      "model": "castworks:block/sand_flask_stamped"
+    },
+    "stage=molten": {
+      "model": "castworks:block/sand_flask_molten"
+    },
+    "stage=cooled": {
+      "model": "castworks:block/sand_flask_cooled"
+    }
+  }
+}

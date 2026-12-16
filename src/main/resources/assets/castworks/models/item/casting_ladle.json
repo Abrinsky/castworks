@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "castworks:item/casting_ladle"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "castworks:filled": 1.0
+      },
+      "model": "castworks:item/casting_ladle_filled"
+    }
+  ]
+}

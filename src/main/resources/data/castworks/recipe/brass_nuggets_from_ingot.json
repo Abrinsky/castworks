@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "castworks:brass_ingot"
+    }
+  ],
+  "result": {
+    "id": "castworks:brass_nugget",
+    "count": 9
+  }
+}

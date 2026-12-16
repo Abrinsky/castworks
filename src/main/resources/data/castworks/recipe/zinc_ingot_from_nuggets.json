@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "NNN",
+    "NNN",
+    "NNN"
+  ],
+  "key": {
+    "N": {
+      "item": "castworks:zinc_nugget"
+    }
+  },
+  "result": {
+    "id": "castworks:zinc_ingot",
+    "count": 1
+  }
+}
